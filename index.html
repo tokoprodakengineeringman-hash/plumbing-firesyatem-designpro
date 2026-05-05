@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plumbing & Fire Protection System Designer | Denah + Skema Pipa</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap');
+:root{--blue:#0d2a6e;--blue-mid:#1a3fa0;--blue-header:#1e4db7;--blue-light:#e8eeff;--gold:#d4a017;--gold-light:#fff8e6;--white:#fff;--bg:#f0f3f9;--border:#c0cde6;--text:#1a2340;--muted:#5a6480;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);}
+header{background:linear-gradient(135deg,#0a1e52 0%,#1a3fa0 60%,#0d2a6e 100%);color:white;border-bottom:4px solid var(--gold);}
+.header-inner{max-width:1200px;margin:0 auto;padding:20px 20px 16px;display:flex;align-items:center;gap:16px;}
+.header-logo{width:56px;height:56px;background:rgba(255,255,255,0.1);border:2px solid rgba(212,160,23,0.5);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;}
+.header-text h1{font-family:'Barlow Condensed',sans-serif;font-size:1.55rem;font-weight:800;letter-spacing:1.5px;}
+.header-text h1 span{color:var(--gold);}
+.header-text p{font-size:0.77rem;opacity:0.7;}
+.header-badge{margin-left:auto;background:rgba(212,160,23,0.15);border:1px solid rgba(212,160,23,0.4);border-radius:6px;padding:6px 14px;}
+.container{max-width:1200px;margin:0 auto;padding:20px 14px 70px;}
+.form-card{background:white;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,0.07);margin-bottom:18px;overflow:hidden;border:1px solid #dde6f5;}
+.card-title{background:var(--blue);color:white;font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;padding:9px 16px;display:flex;align-items:center;gap:7px;}
+.card-title .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;}
+.two-columns{display:flex;gap:20px;flex-wrap:wrap;}
+.two-columns > div{flex:1;min-width:260px;}
+.info-row{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid #eef2fb;flex-wrap:wrap;}
+.info-row label{font-size:0.82rem;font-weight:600;min-width:140px;color:var(--muted);}
+.info-row input,.info-row select{flex:1;border:1.5px solid var(--border);border-radius:7px;padding:7px 12px;font-size:0.87rem;background:#fafcff;}
+table.input-table{width:100%;border-collapse:collapse;}
+table.input-table thead tr{background:var(--blue-header);color:white;}
+table.input-table th,table.input-table td{padding:8px 12px;text-align:left;font-size:0.82rem;border-bottom:1px solid #eef2fb;}
+table.input-table input{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:6px 10px;}
+.btn-row{display:flex;gap:12px;justify-content:center;margin:24px 0 10px;flex-wrap:wrap;}
+.btn{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.6px;padding:12px 30px;border:none;border-radius:8px;cursor:pointer;transition:all 0.18s;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary{background:var(--blue);color:white;box-shadow:0 3px 12px rgba(13,42,110,0.3);}
+.btn-primary:hover{background:var(--blue-mid);}
+.btn-export{background:linear-gradient(135deg,#b8860b,#d4a017);color:white;}
+.btn-reset{background:#e8edf5;color:#445;}
+#output-section{display:none;margin-top:20px;}
+.report-card{background:white;border-radius:12px;border:1px solid #dde6f5;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+.report-header{background:linear-gradient(135deg,var(--blue),var(--blue-mid));color:white;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+.report-body{padding:20px 24px;}
+.stats-badge{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:24px;background:#f8fafd;padding:12px;border-radius:16px;}
+.stat-item{flex:1;text-align:center;}
+.stat-number{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:800;color:var(--blue);}
+.legend{display:flex;flex-wrap:wrap;gap:15px;margin:15px 0;padding:8px;background:var(--blue-light);border-radius:12px;}
+.legend-dot{width:18px;height:4px;display:inline-block;margin-right:6px;vertical-align:middle;}
+.legend-dot.circle{width:12px;height:12px;border-radius:50%;}
+.canvas-container{background:#fefefe;border:2px solid var(--border);border-radius:12px;margin:20px 0;overflow-x:auto;text-align:center;}
+canvas{max-width:100%;height:auto;box-shadow:0 2px 8px rgba(0,0,0,0.05);background:#fff;}
+.pipe-detail{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:20px 0;}
+.detail-card{background:#f9f9ff;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;}
+.detail-card strong{color:var(--blue);}
+.full-width-table{width:100%;border-collapse:collapse;margin:16px 0;}
+.full-width-table th{background:var(--blue);color:white;padding:8px;text-align:left;}
+.full-width-table td{padding:6px 8px;border-bottom:1px solid #eef2fb;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-logo">🚰</div>
+    <div class="header-text"><h1>PIPING & FIRE SYSTEM <span>DESIGNER PRO</span></h1><p>Air Bersih | Air Kotor | Air Bekas | Hidran & Sprinkler</p></div>
+    <div class="header-badge"><div>GEDUNG</div><div>v3.0</div></div>
+  </div>
+</header>
+<div class="container">
+
+<div class="form-card">
+  <div class="card-title"><div class="dot"></div> DATA PROYEK & KONFIGURASI DENAH</div>
+  <div class="two-columns">
+    <div>
+      <div class="info-row"><label>Nama Proyek</label><input type="text" id="proyekName" value="Hotel Grand Mangkubumi"></div>
+      <div class="info-row"><label>Tipe Gedung</label><select id="tipeGedung"><option>Hotel / Resort</option><option>Apartemen</option><option>Mall</option><option>Pabrik</option><option>Rumah Tinggal</option></select></div>
+      <div class="info-row"><label>Jumlah Lantai</label><input type="number" id="lantai" value="5" min="1"></div>
+      <div class="info-row"><label>Luas Lantai (m²)</label><input type="number" id="luasLantai" value="320" step="10"></div>
+    </div>
+    <div>
+      <div class="info-row"><label>Jalur Riser Utama</label><input type="number" id="riserJml" value="2" min="1"></div>
+      <div class="info-row"><label>Sistem Proteksi Kebakaran</label><select id="fireActive"><option value="yes">Aktif (Hidran + Sprinkler)</option><option value="no">Tanpa Fire System</option></select></div>
+      <div class="info-row"><label>Kota / Lokasi</label><input type="text" id="lokasi" value="Jakarta Pusat"></div>
+      <div class="info-row"><label>Arsitek / Engineer</label><input type="text" id="engineer" value="PT. MEP Consultant"></div>
+    </div>
+  </div>
+</div>
+
+<div class="form-card">
+  <div class="card-title"><div class="dot"></div> TITIK PEMIPAAN & FASILITAS (per lantai)</div>
+  <table class="input-table">
+    <thead><tr><th>Komponen</th><th>Jumlah</th><th>Satuan</th></tr></thead>
+    <tbody>
+      <tr><td>Toilet / WC (dengan wastafel)</td><td><input type="number" id="toiletUnit" value="4" step="1"></td><td>set</td></tr>
+      <tr><td>Floor Drain (air bekas)</td><td><input type="number" id="floorDrain" value="6" step="1"></td><td>titik</td></tr>
+      <tr><td>Kitchen Sink / Pantry</td><td><input type="number" id="kitchenSink" value="3" step="1"></td><td>titik</td></tr>
+      <tr><td>Hidran Kotak (Siames)</td><td><input type="number" id="hidrantQty" value="3" step="1"></td><td>titik</td></tr>
+      <tr><td>Sprinkler Head</td><td><input type="number" id="sprinklerQty" value="18" step="1"></td><td>buah</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="btn-row">
+  <button class="btn btn-primary" onclick="buildPlumbingDesign()">🚀 GENERATE SISTEM & DENAH</button>
+  <button class="btn btn-export" onclick="exportFullPDF()" id="btnExport" style="display:none">📄 EXPORT PDF LAPORAN</button>
+  <button class="btn btn-reset" onclick="resetAll()">⟳ RESET</button>
+</div>
+
+<div id="output-section">
+  <div class="report-card">
+    <div class="report-header">
+      <h3>📐 DENAH INSTALASI PEMIPAAN + FIRE PROTECTION</h3>
+      <span style="background:var(--gold);padding:4px 14px;border-radius:30px;">TYPICAL FLOOR</span>
+    </div>
+    <div class="report-body">
+      <div class="stats-badge" id="statsSummary"></div>
+      <div class="legend" id="legendPanel"></div>
+      <div class="canvas-container"><canvas id="plumbingCanvas" width="900" height="600" style="width:100%;height:auto;"></canvas></div>
+      <div class="pipe-detail" id="pipeSpecsDetail"></div>
+      <h4 style="color:var(--blue);margin:16px 0 8px;">🧾 REKAPITULASI MATERIAL & ESTIMASI PANJANG PIPA</h4>
+      <table id="materialTable" class="full-width-table"></tr>
+      <div style="margin-top:20px;font-size:12px;color:var(--muted);text-align:center;">*Skema sesuai standar NFPA/SNI | Sistem riser vertikal & distribusi horizontal</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function intVal(id) { return parseInt(document.getElementById(id).value) || 0; }
+function str(id) { return document.getElementById(id).value || ''; }
+
+let currentData = {};
+
+function buildPlumbingDesign() {
+  const proyek = str('proyekName');
+  const tipeGedung = document.getElementById('tipeGedung').value;
+  const luasLantai = val('luasLantai');
+  const lantai = intVal('lantai');
+  const riser = intVal('riserJml');
+  const toilet = intVal('toiletUnit');
+  const floorDrain = intVal('floorDrain');
+  const kitchen = intVal('kitchenSink');
+  const hidrant = intVal('hidrantQty');
+  const sprinkler = intVal('sprinklerQty');
+  const fireActive = document.getElementById('fireActive').value === 'yes';
+  
+  // Estimasi panjang pipa (simulasi teknik)
+  const perim = Math.sqrt(luasLantai)*4;
+  const horizontalLength = perim * 1.2;
+  const riserLength = lantai * 4.2; // asumsi tiap lantai 4.2m tinggi
+  const totalAirBersih = (horizontalLength + riserLength + (toilet+kitchen)*4.5) * lantai;
+  const totalAirKotor = (horizontalLength*0.9 + riserLength + toilet*5.2) * lantai;
+  const totalAirBekas = (floorDrain*2.8 + kitchen*2.3) * lantai;
+  let totalHidran = 0, totalSprinkler = 0;
+  if(fireActive) {
+    totalHidran = (hidrant*7.5 + riserLength*0.8) * lantai;
+    totalSprinkler = (sprinkler*2.2 + riserLength*0.6) * lantai;
+  }
+  
+  // Tampilkan ringkasan statistik
+  document.getElementById('statsSummary').innerHTML = `
+    <div class="stat-item"><div class="stat-number">${luasLantai} m²</div><div>Luas Lantai</div></div>
+    <div class="stat-item"><div class="stat-number">${lantai}</div><div>Jumlah Lantai</div></div>
+    <div class="stat-item"><div class="stat-number">${totalAirBersih.toFixed(0)} m</div><div>Pipa Air Bersih</div></div>
+    <div class="stat-item"><div class="stat-number">${totalAirKotor.toFixed(0)} m</div><div>Pipa Air Kotor</div></div>
+    <div class="stat-item"><div class="stat-number">${totalAirBekas.toFixed(0)} m</div><div>Pipa Bekas</div></div>
+    ${fireActive?`<div class="stat-item"><div class="stat-number">${totalHidran.toFixed(0)} m</div><div>Pipa Hidran</div></div>
+    <div class="stat-item"><div class="stat-number">${totalSprinkler.toFixed(0)} m</div><div>Pipa Sprinkler</div></div>`:''}
+  `;
+  
+  // Legend
+  document.getElementById('legendPanel').innerHTML = `
+    <div><span class="legend-dot" style="background:#1E88E5;width:20px;"></span> Air Bersih (Supply)</div>
+    <div><span class="legend-dot" style="background:#D32F2F;"></span> Air Kotor (WC)</div>
+    <div><span class="legend-dot" style="background:#43A047;"></span> Air Bekas/Drain</div>
+    ${fireActive?`<div><span class="legend-dot" style="background:#FF8C00;"></span> Pipa Hidran</div><div><span class="legend-dot" style="background:#00ACC1;"></span> Pipa Sprinkler</div>`:''}
+    <div><span class="legend-dot circle" style="background:#FFB300;"></span> Titik Hidran</div>
+    <div><span class="legend-dot circle" style="background:#E040FB;"></span> Sprinkler Head</div>
+    <div><span class="legend-dot circle" style="background:#1565C0;"></span> Riser Vertikal</div>
+  `;
+  
+  // Gambar denah + piping layout
+  drawPipingLayout(luasLantai, toilet, hidrant, sprinkler, fireActive, riser);
+  
+  // Spesifikasi Pipa
+  document.getElementById('pipeSpecsDetail').innerHTML = `
+    <div class="detail-card"><strong>💧 Air Bersih</strong><br>Pipa HDPE/PPR PN-10<br>Estimasi: ${totalAirBersih.toFixed(0)} m<br>Diam. 2" - 4"</div>
+    <div class="detail-card"><strong>🚽 Air Kotor</strong><br>PVC AW 4" - 6"<br>Estimasi: ${totalAirKotor.toFixed(0)} m<br>Ke STP</div>
+    <div class="detail-card"><strong>🌊 Air Bekas</strong><br>PVC 4" + Floor Drain<br>Estimasi: ${totalAirBekas.toFixed(0)} m</div>
+    ${fireActive?`<div class="detail-card"><strong>🔥 Hidran</strong><br>Baja Galvanis 6"<br>Estimasi: ${totalHidran.toFixed(0)} m</div>
+    <div class="detail-card"><strong>💦 Sprinkler</strong><br>Black Steel Sch40<br>Estimasi: ${totalSprinkler.toFixed(0)} m<br>Head QR</div>`:''}
+    <div class="detail-card"><strong>📡 Riser Utama</strong><br>Jumlah: ${riser} jalur<br>Material: Galvanis</div>
+  `;
+  
+  // Tabel material
+  let matHtml = `<thead><tr><th>Jenis Pipa</th><th>Estimasi (m)</th><th>Material</th><th>Keterangan</th></tr></thead><tbody>
+    <tr><td>Air Bersih</td><td>${totalAirBersih.toFixed(0)}</td><td>PPR / HDPE</td><td>Distribusi toilet, pantry</td></tr>
+    <tr><td>Air Kotor (Black Water)</td><td>${totalAirKotor.toFixed(0)}</td><td>PVC AW</td><td>Dari WC menuju STP</td></tr>
+    <tr><td>Air Bekas (Grey Water)</td><td>${totalAirBekas.toFixed(0)}</td><td>PVC 4"</td><td>Floor drain, wastafel</td></tr>`;
+  if(fireActive){
+    matHtml += `<tr><td>Pipa Hidran</td><td>${totalHidran.toFixed(0)}</td><td>Baja Galvanis</td><td>Outlet siames per lantai</td></tr>
+    <tr><td>Pipa Sprinkler</td><td>${totalSprinkler.toFixed(0)}</td><td>Black Steel</td><td>Sistem wet pipe</td></tr>`;
+  }
+  matHtml += `<tr><td>Riser Vertikal</td><td>${riser} jalur</td><td>Galvanis/Stainless</td><td>Distribusi ke semua lantai</td></tr>
+  </tbody>`;
+  document.getElementById('materialTable').innerHTML = matHtml;
+  
+  document.getElementById('output-section').style.display = 'block';
+  document.getElementById('btnExport').style.display = 'inline-flex';
+  document.getElementById('output-section').scrollIntoView({behavior:'smooth',block:'start'});
+  
+  // Simpan untuk PDF
+  currentData = { proyek, tipeGedung, luasLantai, lantai, riser, toilet, floorDrain, kitchen, hidrant, sprinkler, fireActive, totalAirBersih, totalAirKotor, totalAirBekas, totalHidran, totalSprinkler };
+}
+
+function drawPipingLayout(luas, toiletQty, hidrantQty, sprinkQty, fire, riserCount) {
+  const canvas = document.getElementById('plumbingCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = 900;
+  const h = canvas.height = 600;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#FCFDFF';
+  ctx.fillRect(0,0,w,h);
+  
+  // Membuat denah grid ruangan simetris (seperti contoh file)
+  const marginX = 70, marginY = 70;
+  const roomW = w - marginX*2;
+  const roomH = h - marginY*2;
+  // outline bangunan
+  ctx.strokeStyle = '#1e2f50';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(marginX, marginY, roomW, roomH);
+  ctx.fillStyle = '#eef3fc';
+  ctx.fillRect(marginX, marginY, roomW, roomH);
+  
+  // pembagian ruangan style denah (ruang tamu, kamar, dapur, dll) -> simbolis untuk piping
+  ctx.font = 'bold 10px "Barlow Condensed"';
+  ctx.fillStyle = '#0d2a6e';
+  // sekat ruangan
+  ctx.beginPath(); ctx.moveTo(marginX+roomW*0.3, marginY); ctx.lineTo(marginX+roomW*0.3, marginY+roomH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(marginX+roomW*0.7, marginY); ctx.lineTo(marginX+roomW*0.7, marginY+roomH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(marginX, marginY+roomH*0.5); ctx.lineTo(marginX+roomW, marginY+roomH*0.5); ctx.stroke();
+  ctx.fillStyle = '#2c3e66'; ctx.font = '9px Barlow';
+  ctx.fillText('R. TAMU', marginX+15, marginY+25);
+  ctx.fillText('DAPUR', marginX+roomW*0.35+10, marginY+25);
+  ctx.fillText('KAMAR', marginX+roomW*0.75+10, marginY+25);
+  ctx.fillText('WC/LAUNDRY', marginX+15, marginY+roomH*0.55+15);
+  ctx.fillText('R.KELUARGA', marginX+roomW*0.35+10, marginY+roomH*0.55+15);
+  ctx.fillText('KAMAR 2', marginX+roomW*0.75+10, marginY+roomH*0.55+15);
+  
+  // =========== GAMBAR SISTEM PIPA ==========
+  // Air Bersih (biru) : garis putus-putus sirkulasi
+  ctx.beginPath(); ctx.moveTo(marginX+20, marginY+40); ctx.lineTo(marginX+roomW-40, marginY+40); 
+  ctx.lineTo(marginX+roomW-40, marginY+roomH-40); ctx.lineTo(marginX+20, marginY+roomH-40);
+  ctx.strokeStyle = '#1E88E5'; ctx.lineWidth = 3.2; ctx.setLineDash([6,8]); ctx.stroke();
+  
+  // Air Kotor (merah) : garis tegas
+  ctx.beginPath(); ctx.moveTo(marginX+60, marginY+100); ctx.lineTo(marginX+roomW-60, marginY+100);
+  ctx.lineTo(marginX+roomW-60, marginY+roomH-60);
+  ctx.strokeStyle = '#D32F2F'; ctx.lineWidth = 3.5; ctx.setLineDash([]); ctx.stroke();
+  
+  // Air Bekas (hijau)
+  ctx.beginPath(); ctx.moveTo(marginX+100, marginY+150); ctx.lineTo(marginX+roomW-100, marginY+150);
+  ctx.lineTo(marginX+roomW-100, marginY+roomH-100);
+  ctx.strokeStyle = '#43A047'; ctx.lineWidth = 2.8; ctx.stroke();
+  
+  // Simbol titik toilet (WC) sebagai sampel, sesuai jumlah
+  for(let i=0;i<Math.min(toiletQty,4);i++){
+    let x = marginX+40 + (i*120);
+    let y = marginY+roomH-70;
+    ctx.fillStyle = '#D32F2F'; ctx.beginPath(); ctx.arc(x, y, 8,0,2*Math.PI); ctx.fill();
+    ctx.fillStyle = 'white'; ctx.font = 'bold 9px sans-serif'; ctx.fillText('WC', x-4, y+3);
+    // sambungan pipa
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+30, y-15); ctx.strokeStyle = '#D32F2F'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  
+  // Hidran & Sprinkler
+  if(fire){
+    for(let h=0; h<Math.min(hidrantQty,3); h++){
+      let x = marginX+roomW-60 - h*80;
+      let y = marginY+80;
+      ctx.fillStyle = '#FF8C00'; ctx.beginPath(); ctx.arc(x, y, 10,0,2*Math.PI); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.fillText('H', x-4, y+4);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x-40, y+30); ctx.strokeStyle = '#FF8C00'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    let sprinkPos = 0;
+    for(let s=0; s<Math.min(sprinkQty,10); s++){
+      let row = Math.floor(s/5), col = s%5;
+      let sx = marginX+40 + col*((roomW-80)/5);
+      let sy = marginY+250 + row*50;
+      ctx.fillStyle = '#00ACC1'; ctx.beginPath(); ctx.arc(sx, sy, 6,0,2*Math.PI); ctx.fill();
+      ctx.fillStyle = 'white'; ctx.font = 'bold 7px sans-serif'; ctx.fillText('S', sx-2, sy+2);
+    }
+    // garis pipa sprinkler utama
+    ctx.beginPath(); ctx.moveTo(marginX+30, marginY+200); ctx.lineTo(marginX+roomW-30, marginY+200);
+    ctx.strokeStyle = '#00ACC1'; ctx.lineWidth = 2.2; ctx.setLineDash([4,6]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  
+  // Riser vertikal simbol kotak
+  for(let r=0; r<riserCount; r++){
+    let rx = marginX + 15 + r*((roomW-30)/riserCount);
+    ctx.fillStyle = '#1565C0'; ctx.fillRect(rx, marginY-12, 14, roomH+24);
+    ctx.fillStyle = '#FFD966'; ctx.font = 'bold 8px sans-serif'; ctx.fillText('RISER', rx, marginY-5);
+  }
+  
+  // Label dimensi & judul
+  ctx.setLineDash([]); ctx.font = 'bold 14px "Barlow Condensed"'; ctx.fillStyle = '#1a3fa0';
+  ctx.fillText(`DENAH TYPICAL LANTAI | Luas ${luas} m² | Jumlah titik layanan terintegrasi`, marginX+20, marginY-12);
+  ctx.font = '9px Barlow'; ctx.fillStyle = '#5a6480';
+  ctx.fillText('Skema: Air Bersih (biru) , Air Kotor (merah), Air Bekas (hijau)', marginX+20, marginY+roomH+20);
+  if(fire) ctx.fillText('Hidran (oranye) | Sprinkler (cyan)', marginX+20, marginY+roomH+34);
+}
+
+// ===========================  EXPORT PDF PROFESIONAL  ===========================
+async function exportFullPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
+  const proyek = str('proyekName') || "Sistem Plumbing";
+  const tipe = document.getElementById('tipeGedung').value;
+  const lantai = intVal('lantai');
+  const luas = val('luasLantai');
+  const engineer = str('engineer');
+  const lokasi = str('lokasi');
+  const fireActive = document.getElementById('fireActive').value === 'yes';
+  const today = new Date().toLocaleDateString('id-ID', {day:'2-digit',month:'long',year:'numeric'});
+  
+  // COVER DINAMIS
+  doc.setFillColor(13,42,110); doc.rect(0,0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), 'F');
+  doc.setFillColor(212,160,23); doc.rect(0,0, doc.internal.pageSize.getWidth(), 12, 'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(34); doc.setFont('helvetica', 'bold');
+  doc.text('SISTEM PEMIPAAN & PROTEKSI KEBAKARAN', doc.internal.pageSize.getWidth()/2, 65, { align: 'center' });
+  doc.setFontSize(20); doc.setTextColor(212,160,23);
+  doc.text('AIR BERSIH | AIR KOTOR | HIDRAN & SPRINKLER', doc.internal.pageSize.getWidth()/2, 88, { align: 'center' });
+  doc.setFontSize(12); doc.setTextColor(210,225,255);
+  doc.text(`${proyek} — ${tipe}`, doc.internal.pageSize.getWidth()/2, 120, { align: 'center' });
+  doc.text(`Lokasi: ${lokasi}`, doc.internal.pageSize.getWidth()/2, 135, { align: 'center' });
+  doc.text(`Engineer: ${engineer}  |  Tanggal: ${today}`, doc.internal.pageSize.getWidth()/2, 160, { align: 'center' });
+  doc.setFillColor(212,160,23); doc.rect(0, doc.internal.pageSize.getHeight()-10, doc.internal.pageSize.getWidth(), 10, 'F');
+  doc.setTextColor(0,0,0); doc.text(`Dokumen Teknis | v3.0`, 20, doc.internal.pageSize.getHeight()-4);
+  
+  // HALAMAN 2: DENAH + GAMBAR TEKNIS
+  doc.addPage();
+  doc.setFillColor(240,245,255); doc.rect(0,0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), 'F');
+  doc.setFillColor(13,42,110); doc.rect(0,0, doc.internal.pageSize.getWidth(), 16, 'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(16); doc.text('DENAH SISTEM PERPIPAAN (TYPICAL FLOOR)', 20, 12);
+  
+  const canvas = document.getElementById('plumbingCanvas');
+  const imgData = canvas.toDataURL('image/png');
+  const imgW = doc.internal.pageSize.getWidth() - 40;
+  const imgH = (canvas.height / canvas.width) * imgW;
+  doc.addImage(imgData, 'PNG', 20, 25, imgW, imgH);
+  
+  // TABEL SPESIFIKASI TEKNIS
+  let yPos = 25 + imgH + 12;
+  doc.setFontSize(11); doc.setTextColor(13,42,110); doc.text('REKAPITULASI MATERIAL & ESTIMASI', 20, yPos);
+  yPos+=6;
+  const cols = [20, 75, 140, 210, 280];
+  doc.setFillColor(26,63,160); doc.rect(15, yPos-4, doc.internal.pageSize.getWidth()-30, 7, 'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+  doc.text('Jenis Pipa', 20, yPos); doc.text('Estimasi (m)', 95, yPos); doc.text('Material', 150, yPos); doc.text('Keterangan', 215, yPos);
+  let rows = [
+    ['Air Bersih', currentData?.totalAirBersih?.toFixed(0) || '—', 'PPR / HDPE', 'Distribusi utama'],
+    ['Air Kotor', currentData?.totalAirKotor?.toFixed(0) || '—', 'PVC AW 4"', 'Ke STP'],
+    ['Air Bekas', currentData?.totalAirBekas?.toFixed(0) || '—', 'PVC 4"', 'Grey water drain']
+  ];
+  if(fireActive){
+    rows.push(['Pipa Hidran', currentData?.totalHidran?.toFixed(0) || '—', 'Baja Galvanis', 'Hidran kotak']);
+    rows.push(['Pipa Sprinkler', currentData?.totalSprinkler?.toFixed(0) || '—', 'Black Steel', 'Wet pipe system']);
+  }
+  rows.push(['Riser Vertikal', `${intVal('riserJml')} jalur`, 'Galvanis', 'Distribusi antar lantai']);
+  let yy = yPos+4;
+  for(let i=0;i<rows.length;i++){
+    doc.setFillColor(i%2===0?255:248, i%2===0?250:245, 255); doc.rect(16, yy-3, doc.internal.pageSize.getWidth()-32, 6.5, 'F');
+    doc.setTextColor(40,40,60); doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+    doc.text(rows[i][0], 20, yy); doc.text(rows[i][1], 95, yy); doc.text(rows[i][2], 150, yy); doc.text(rows[i][3], 215, yy);
+    yy+=6.2;
+  }
+  
+  // HALAMAN 3: SPESIFIKASI TEKNIS LANJUTAN
+  doc.addPage();
+  doc.setFillColor(13,42,110); doc.rect(0,0, doc.internal.pageSize.getWidth(), 16, 'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(16); doc.text('SPESIFIKASI & STANDAR INSTALASI', 20, 12);
+  doc.setFillColor(245,248,250); doc.roundedRect(20, 28, doc.internal.pageSize.getWidth()-40, 95, 4,4, 'F');
+  doc.setTextColor(0,0,0); doc.setFontSize(9.5);
+  const teknis = `1.  Sistem air bersih menggunakan tangki tandon + pompa booster tekanan konstan (4-6 bar).\n
+2.  Pipa air kotor (black water) diameter minimal 4", dilengkapi ventilasi (vent stack).\n
+3.  Grey water (air bekas) dialirkan menuju sumur resapan atau recycle plant.\n
+4.  Instalasi hidran: pipa utama 6" besi galvanis, siames connection tiap lantai, selang 40m.\n
+5.  Sprinkler system mengacu NFPA 13: coverage 12 m² per head, pipa sch 40.\n
+6.  Semua jalur pipa memiliki katup isolasi (gate valve) setiap 30m dan percabangan.\n
+7.  Material pipa sesuai SNI, dilakukan pressure test minimal 10 kg/cm² sebelum operasional.\n
+8.  Sistem ini didesain untuk gedung dengan tinggi sedang hingga tinggi. Riser terintegrasi shaft.`;
+  doc.text(doc.splitTextToSize(teknis, doc.internal.pageSize.getWidth()-70), 35, 42);
+  
+  // Tabel beban / titik
+  doc.setFontSize(10); doc.setTextColor(13,42,110); doc.text('RINCIAN TITIK BEBAN PER LANTAI', 35, 140);
+  const titikData = [
+    ['Toilet/WC', intVal('toiletUnit')], ['Floor Drain', intVal('floorDrain')], ['Kitchen Sink', intVal('kitchenSink')],
+    ['Hidran', intVal('hidrantQty')], ['Sprinkler Head', intVal('sprinklerQty')]
+  ];
+  let yyTitik = 148;
+  doc.setFillColor(212,160,23); doc.rect(30, yyTitik-4, 140, 6, 'F'); doc.setTextColor(255,255,255); doc.text('Komponen', 35, yyTitik-1);
+  doc.text('Jumlah', 120, yyTitik-1);
+  for(let i=0;i< titikData.length;i++){
+    doc.setFillColor(i%2===0?255:245, i%2===0?248:245, 255); doc.rect(30, yyTitik-2, 140, 6, 'F');
+    doc.setTextColor(0,0,0); doc.text(titikData[i][0], 35, yyTitik+1); doc.text(titikData[i][1].toString(), 120, yyTitik+1);
+    yyTitik+=6;
+  }
+  doc.setFillColor(212,160,23); doc.rect(0, doc.internal.pageSize.getHeight()-10, doc.internal.pageSize.getWidth(), 10, 'F');
+  doc.setTextColor(13,42,0); doc.text(`© ${proyek} | Generator Plumbing System`, 20, doc.internal.pageSize.getHeight()-4);
+  doc.text(`Hal. 3 | Dokumen Engineering`, doc.internal.pageSize.getWidth()-50, doc.internal.pageSize.getHeight()-4);
+  
+  doc.save(`Plumbing_Design_${proyek.replace(/\s/g,'_')}.pdf`);
+}
+
+function resetAll() {
+  document.getElementById('output-section').style.display = 'none';
+  document.getElementById('btnExport').style.display = 'none';
+  document.getElementById('proyekName').value = 'Hotel Grand Mangkubumi';
+  document.getElementById('tipeGedung').value = 'Hotel / Resort';
+  document.getElementById('lantai').value = '5';
+  document.getElementById('luasLantai').value = '320';
+  document.getElementById('riserJml').value = '2';
+  document.getElementById('fireActive').value = 'yes';
+  document.getElementById('toiletUnit').value = '4';
+  document.getElementById('floorDrain').value = '6';
+  document.getElementById('kitchenSink').value = '3';
+  document.getElementById('hidrantQty').value = '3';
+  document.getElementById('sprinklerQty').value = '18';
+}
+
+window.buildPlumbingDesign = buildPlumbingDesign;
+window.exportFullPDF = exportFullPDF;
+window.resetAll = resetAll;
+</script>
+</body>
+</html>
